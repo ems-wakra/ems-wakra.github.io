@@ -24,7 +24,6 @@ if(p&&m[p]){q.delete('page');var r=q.toString();location.replace(m[p]+(r?'?'+r:'
 <meta name="twitter:image" content="https://ems-wakra.github.io/og-image.jpg">
 
 <!-- Install as an app -->
-<script src="gas.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <script src="install.js"></script>
 <meta name="theme-color" content="#106735">
@@ -67,11 +66,7 @@ a.card span{color:var(--muted);font-size:14px}
     <a class="card" data-page="record"><b>Name recordings</b><span>Record how a student's name should be said.</span></a>
   </div>
   <div style="text-align:center"><button class="install" id="install">📲 Save as app</button></div>
-  <p class="hint" id="hint"><span id="who"></span></p>
-<script>
-function showWho(){var s=window.emswStaff&&emswStaff();var w=document.getElementById("who");if(w&&s)w.innerHTML="Signed in as <b>"+s.email+"</b> · <a href=\"#\" onclick=\"emswSignOut();return false\" style=\"color:#d6b25e\">Sign out</a>";}
-document.addEventListener("DOMContentLoaded",showWho);document.addEventListener("emsw-signed-in",showWho);
-</script>
+  <p class="hint" id="hint">No sign-in needed. Works on any phone, Chromebook or laptop.</p>
   <p class="warn" id="warn">Setup needed: paste the Apps Script web app link into APP_URL in index.html.</p>
 </div>
 <script>
