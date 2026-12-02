@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Old links like ?page=class open the right page */
+(function(){var q=new URLSearchParams(location.search),p=q.get('page'),m={display:'display.html',main:'display.html',class:'class.html',record:'record.html'};
+if(p&&m[p]){q.delete('page');var r=q.toString();location.replace(m[p]+(r?'?'+r:'')+location.hash);}})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EMSW Student Pick-Up</title>
@@ -20,6 +25,7 @@
 
 <!-- Install as an app -->
 <link rel="manifest" href="manifest.webmanifest">
+<script src="install.js"></script>
 <meta name="theme-color" content="#106735">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -60,7 +66,7 @@ a.card span{color:var(--muted);font-size:14px}
     <a class="card" data-page="record"><b>Name recordings</b><span>Record how a student's name should be said.</span></a>
   </div>
   <div style="text-align:center"><button class="install" id="install">📲 Save as app</button></div>
-  <p class="hint" id="hint">Sign in with your @emsw.sch.qa Google account when asked.</p>
+  <p class="hint" id="hint">No sign-in needed. Works on any phone, Chromebook or laptop.</p>
   <p class="warn" id="warn">Setup needed: paste the Apps Script web app link into APP_URL in index.html.</p>
 </div>
 <script>
@@ -68,17 +74,17 @@ a.card span{color:var(--muted);font-size:14px}
 const APP_URL = 'https://script.google.com/macros/s/AKfycbyvV__pLqUMPxumH4jal8gzJlOthDgPCVIdE5KYGF0izABsfO4mRihhbRU3piiGwBXyFA/exec';
 
 const ready = /^https:\/\/script\.google\.com\/.+\/exec$/.test(APP_URL);
-document.querySelectorAll('a.card').forEach(a => { const p = a.dataset.page; a.href = ready ? APP_URL + (p ? '?page=' + p : '') : '#'; });
-if (!ready) document.getElementById('warn').style.display = 'block';
+document.querySelectorAll('a.card').forEach(a => { a.href = a.dataset.page + '.html'; });
+
 
 /* Install as an app (Android / Chrome / Edge). iPhone: Share → Add to Home Screen. */
 let deferred = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
-document.getElementById('install').onclick = async () => { if (!deferred) { openSave(); return; } deferred.prompt(); const c = await deferred.userChoice; deferred = null; if (c.outcome !== 'accepted') openSave(); };
+document.getElementById('install').onclick = () => { if (!window.tryInstall()) openSave(); };
 window.addEventListener('appinstalled', () => { document.getElementById('install').style.display = 'none'; });
 if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) document.getElementById('install').style.display = 'none';
 if (/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone)
-  document.getElementById('hint').textContent = 'To install on iPhone: tap Share, then “Add to Home Screen”. Sign in with your @emsw.sch.qa account when asked.';
+  document.getElementById('hint').textContent = 'To install on iPhone: tap Share, then “Add to Home Screen”.';
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 <style>
@@ -137,7 +143,7 @@ function openSave(dev){
   var s = SAVE_STEPS[dev], link = saveLink();
   var h = '<h3>📲 Save as an app</h3><div class="dv">' + s[0] + '</div><ol>' + s[1].map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>';
   if (SAVE.page === 'class') h += '<div class="note">💡 Saving from this page opens your <b>Classroom view</b> straight away next time.</div>';
-  h += '<div class="note">Sign in with your <b>school Google account</b> if asked.</div>';
+  
   h += '<div class="row"><button class="pri" onclick="copySave(this)">Copy link</button>';
   if (SAVE.launcher) h += '<a href="' + SAVE.launcher + '" target="_blank" rel="noopener">Install with EMS icon</a>';
   h += '<button onclick="closeSave()">Close</button></div>';
